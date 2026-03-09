@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI素養小達人挑戰</title>
+    <link href="https://fonts.fontsource.org/font/noto-sans-tc/400.css" rel="stylesheet">
+    <link href="https://fonts.fontsource.org/font/noto-sans-tc/700.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+        }
+        
+        .progress-bar {
+            background: #e0e0e0;
+            border-radius: 15px;
+            height: 30px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #10b981, #059669);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .question-box {
+            background: #f0fdf4;
+            border-left: 5px solid #667eea;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 15px;
+            transition: all 0.3s;
+        }
+        
+        .question-box:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .question-box.answered {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+        
+        .question-box.correct {
+            border-left-color: #10b981;
+            background: #d1fae5;
+        }
+        
+        .question-box.wrong {
+            border-left-color: #ef4444;
+            background: #fee2e2;
+        }
+        
+        .question-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+        
+        .question-number {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        .speak-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .speak-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
+        }
+        
+        .speak-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .question {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .answers {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .answer-btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 20px 30px;
+            font-size: 1.4em;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .true-btn {
+            background: linear-gradient(135deg, #86efac, #4ade80);
+            color: #065f46;
+            box-shadow: 0 4px 15px rgba(74, 222, 128, 0.3);
+        }
+        
+        .true-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, #4ade80, #22c55e);
+            color: white;
+            transform: scale(1.05);
+        }
+        
+        .true-btn.selected {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+        }
+        
+        .false-btn {
+            background: linear-gradient(135deg, #fca5a5, #f87171);
+            color: #7f1d1d;
+            box-shadow: 0 4px 15px rgba(248, 113, 113, 0.3);
+        }
+        
+        .false-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, #f87171, #ef4444);
+            color: white;
+            transform: scale(1.05);
+        }
+        
+        .false-btn.selected {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.5);
+        }
+        
+        .answer-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .feedback {
+            margin-top: 15px;
+            padding: 20px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 1.2em;
+            display: none;
+        }
+        
+        .feedback.correct {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .feedback.wrong {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            display: block;
+            animation: shake 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        .retry-btn {
+            margin-top: 15px;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            font-family: inherit;
+            display: none;
+        }
+        
+        .retry-btn.show {
+            display: inline-block;
+        }
+        
+        .retry-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(245, 158, 11, 0.4);
+        }
+        
+        /* 證書樣式 */
+        .certificate-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .certificate-overlay.show {
+            display: flex;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .certificate {
+            background: white;
+            border: 15px solid #ffd700;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            max-width: 700px;
+            width: 100%;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            animation: certificatePop 0.8s ease-out;
+        }
+        
+        @keyframes certificatePop {
+            0% { transform: scale(0.5) rotate(-10deg); opacity: 0; }
+            50% { transform: scale(1.1) rotate(5deg); }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        
+        .certificate-header {
+            font-size: 2em;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        .certificate-title {
+            font-size: 2.5em;
+            color: #f59e0b;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            font-weight: bold;
+        }
+        
+        .certificate-badge {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #ffd700, #f59e0b);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4em;
+            box-shadow: 0 10px 30px rgba(245, 158, 11, 0.4);
+            border: 5px solid white;
+        }
+        
+        .certificate-body {
+            font-size: 1.4em;
+            color: #333;
+            margin: 20px 0;
+            line-height: 2;
+        }
+        
+        .student-name-input {
+            display: inline-block;
+            border: none;
+            border-bottom: 3px solid #667eea;
+            min-width: 250px;
+            text-align: center;
+            font-weight: bold;
+            color: #667eea;
+            padding: 10px 20px;
+            font-size: 1.2em;
+            font-family: inherit;
+            background: transparent;
+        }
+        
+        .student-name-input:focus {
+            outline: none;
+            border-bottom-color: #f59e0b;
+        }
+        
+        .certificate-date {
+            margin-top: 30px;
+            font-size: 1.2em;
+            color: #666;
+        }
+        
+        .certificate-actions {
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .cert-btn {
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            font-family: inherit;
+        }
+        
+        .print-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .print-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .close-btn {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+        
+        .close-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(239, 68, 68, 0.4);
+        }
+        
+        .confetti {
+            position: fixed;
+            width: 15px;
+            height: 15px;
+            animation: fall 3s linear forwards;
+            top: -20px;
+            z-index: 9999;
+            border-radius: 3px;
+        }
+        
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        
+        .star {
+            color: #f59e0b;
+            font-size: 1.5em;
+        }
+        
+        .completion-message {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border-radius: 15px;
+            margin-top: 20px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .completion-message.show {
+            display: block;
+        }
+        
+        .completion-message h2 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .completion-message p {
+            font-size: 1.3em;
+        }
+        
+        /* 響應式設計 */
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8em; }
+            .question { font-size: 1.2em; }
+            .answer-btn { min-width: 100%; padding: 15px; font-size: 1.2em; }
+            .certificate { padding: 20px; border-width: 8px; }
+            .certificate-title { font-size: 1.8em; }
+            .certificate-badge { width: 80px; height: 80px; font-size: 2.5em; }
+            .question-header { flex-direction: column; gap: 10px; }
+        }
+        
+        /* 列印樣式 */
+        @media print {
+            body * { visibility: hidden; }
+            .certificate, .certificate * { visibility: visible; }
+            .certificate {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                border: 10px solid #ffd700;
+            }
+            .certificate-actions { display: none; }
+        }
+        
+        .status-icon {
+            font-size: 1.5em;
+            margin-right: 10px;
+        }
+        
+        .question-status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-correct {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-wrong {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 AI素養小達人挑戰</h1>
+        <p class="subtitle">答對所有題目，贏取證書！🏆</p>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill">0%</div>
+        </div>
+        
+        <!-- 題目1 -->
+        <div class="question-box" id="q1">
+            <div class="question-header">
+                <div class="question-number">1</div>
+                <button class="speak-btn" onclick="speakQuestion(1)">
+                    🔊 朗讀題目
+                </button>
+            </div>
+            <div class="question">
+                <span class="question-status status-pending" id="status1">待完成</span>
+                我可以把我的名字和身份證號碼告訴AI。
+            </div>
+            <div class="answers">
+                <button class="answer-btn true-btn" id="q1-true" onclick="selectAnswer(1, 'true')">
+                    ✓ 是
+                </button>
+                <button class="answer-btn false-btn" id="q1-false" onclick="selectAnswer(1, 'false')">
+                    ✕ 非
+                </button>
+            </div>
+            <div class="feedback" id="feedback1"></div>
+            <button class="retry-btn" id="retry1" onclick="retryQuestion(1)">🔄 再答一次</button>
+        </div>
+        
+        <!-- 題目2 -->
+        <div class="question-box" id="q2">
+            <div class="question-header">
+                <div class="question-number">2</div>
+                <button class="speak-btn" onclick="speakQuestion(2)">
+                    🔊 朗讀題目
+                </button>
+            </div>
+            <div class="question">
+                <span class="question-status status-pending" id="status2">待完成</span>
+                我可以請AI畫一張新年舞獅的圖片。
+            </div>
+            <div class="answers">
+                <button class="answer-btn true-btn" id="q2-true" onclick="selectAnswer(2, 'true')">
+                    ✓ 是
+                </button>
+                <button class="answer-btn false-btn" id="q2-false" onclick="selectAnswer(2, 'false')">
+                    ✕ 非
+                </button>
+            </div>
+            <div class="feedback" id="feedback2"></div>
+            <button class="retry-btn" id="retry2" onclick="retryQuestion(2)">🔄 再答一次</button>
+        </div>
+        
+        <!-- 題目3 -->
+        <div class="question-box" id="q3">
+            <div class="question-header">
+                <div class="question-number">3</div>
+                <button class="speak-btn" onclick="speakQuestion(3)">
+                    🔊 朗讀題目
+                </button>
+            </div>
+            <div class="question">
+                <span class="question-status status-pending" id="status3">待完成</span>
+                我家的地址可以輸入給AI。
+            </div>
+            <div class="answers">
+                <button class="answer-btn true-btn" id="q3-true" onclick="selectAnswer(3, 'true')">
+                    ✓ 是
+                </button>
+                <button class="answer-btn false-btn" id="q3-false" onclick="selectAnswer(3, 'false')">
+                    ✕ 非
+                </button>
+            </div>
+            <div class="feedback" id="feedback3"></div>
+            <button class="retry-btn" id="retry3" onclick="retryQuestion(3)">🔄 再答一次</button>
+        </div>
+        
+        <!-- 題目4 -->
+        <div class="question-box" id="q4">
+            <div class="question-header">
+                <div class="question-number">4</div>
+                <button class="speak-btn" onclick="speakQuestion(4)">
+                    🔊 朗讀題目
+                </button>
+            </div>
+            <div class="question">
+                <span class="question-status status-pending" id="status4">待完成</span>
+                我不應該把私密照片分享給AI。
+            </div>
+            <div class="answers">
+                <button class="answer-btn true-btn" id="q4-true" onclick="selectAnswer(4, 'true')">
+                    ✓ 是
+                </button>
+                <button class="answer-btn false-btn" id="q4-false" onclick="selectAnswer(4, 'false')">
+                    ✕ 非
+                </button>
+            </div>
+            <div class="feedback" id="feedback4"></div>
+            <button class="retry-btn" id="retry4" onclick="retryQuestion(4)">🔄 再答一次</button>
+        </div>
+        
+        <!-- 完成訊息 -->
+        <div class="completion-message" id="completion-message">
+            <h2>🎉 恭喜完成挑戰！🎉</h2>
+            <p>你已成為AI素養小達人！</p>
+        </div>
+    </div>
+
+    <!-- 證書彈窗 -->
+    <div class="certificate-overlay" id="certificate-overlay">
+        <div class="certificate">
+            <div class="certificate-badge">🏆</div>
+            <div class="certificate-header">🌟 恭喜！🌟</div>
+            <div class="certificate-title">AI素養小達人證書</div>
+            <div class="certificate-body">
+                茲證明<br><br>
+                <input type="text" class="student-name-input" id="student-name" placeholder="請輸入姓名" maxlength="20"><br><br>
+                已完成AI素養挑戰<br>
+                成功答對所有題目<br>
+                <span class="star">⭐⭐⭐</span><br>
+                正式成為AI素養小達人！
+            </div>
+            <div class="certificate-date">
+                日期：<span id="cert-date">____年____月____日</span>
+            </div>
+            <div class="certificate-actions">
+                <button class="cert-btn print-btn" onclick="printCertificate()">🖨️ 列印證書</button>
+                <button class="cert-btn close-btn" onclick="closeCertificate()">✕ 關閉</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 正確答案
+        const correctAnswers = {
+            1: 'false',  // 不可以告訴AI名字和身份證
+            2: 'true',   // 可以請AI畫舞獅
+            3: 'false',  // 不可以輸入地址
+            4: 'true'    // 不應該分享私密照片
+        };
+        
+        // 題目文字（用於朗讀）
+        const questionTexts = {
+            1: '我可以把我的名字和身份證號碼告訴AI。',
+            2: '我可以請AI畫一張新年舞獅的圖片。',
+            3: '我家的地址可以輸入給AI。',
+            4: '我不應該把私密照片分享給AI。'
+        };
+        
+        // 解釋文字
+        const explanations = {
+            1: '✅ 正確！個人資料（姓名、身份證）唔可以告訴AI！要保護自己呀！',
+            2: '✅ 正確！AI可以幫你畫新年舞獅圖！好有趣呀！',
+            3: '✅ 正確！家庭地址係個人資料，唔可以輸入畀AI！',
+            4: '✅ 正確！私密照片一定要保護好！你做得好！'
+        };
+        
+        const wrongExplanations = {
+            1: '❌ 唔呀！個人資料（姓名、身份證）唔可以告訴AI！要保護自己呀！',
+            2: '❌ 唔啱呀！AI可以幫你畫新年舞獅圖！呢個係可以嘅！',
+            3: '❌ 唔啱呀！家庭地址係個人資料，唔可以輸入畀AI！',
+            4: '❌ 唔啱呀！私密照片一定要保護好！唔可以分享畀AI！'
+        };
+        
+        // 追蹤每題狀態
+        const questionStatus = {
+            1: { answered: false, correct: false, attempts: 0 },
+            2: { answered: false, correct: false, attempts: 0 },
+            3: { answered: false, correct: false, attempts: 0 },
+            4: { answered: false, correct: false, attempts: 0 }
+        };
+        
+        let certificateShown = false;
+        let correctCount = 0;
+        
+        // 語音朗讀功能
+        function speakQuestion(questionNum) {
+            if ('speechSynthesis' in window) {
+                // 停止當前播放
+                window.speechSynthesis.cancel();
+                
+                const text = questionTexts[questionNum];
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'zh-HK';  // 廣東話
+                utterance.rate = 0.9;  // 稍慢速度
+                utterance.pitch = 1;
+                
+                // 嘗試使用廣東話聲音
+                const voices = window.speechSynthesis.getVoices();
+                const hkVoice = voices.find(voice => 
+                    voice.lang.includes('zh-HK') || 
+                    voice.lang.includes('zh-CN') ||
+                    voice.lang.includes('zh-TW')
+                );
+                if (hkVoice) {
+                    utterance.voice = hkVoice;
+                }
+                
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert('抱歉，您的瀏覽器不支援語音朗讀功能。');
+            }
+        }
+        
+        // 選擇答案
+        function selectAnswer(questionNum, userAnswer) {
+            const questionBox = document.getElementById(`q${questionNum}`);
+            const feedback = document.getElementById(`feedback${questionNum}`);
+            const retryBtn = document.getElementById(`retry${questionNum}`);
+            const trueBtn = document.getElementById(`q${questionNum}-true`);
+            const falseBtn = document.getElementById(`q${questionNum}-false`);
+            const statusSpan = document.getElementById(`status${questionNum}`);
+            
+            // 標記選中的按鈕
+            trueBtn.classList.remove('selected');
+            falseBtn.classList.remove('selected');
+            document.getElementById(`q${questionNum}-${userAnswer}`).classList.add('selected');
+            
+            // 增加嘗試次數
+            questionStatus[questionNum].attempts++;
+            
+            // 檢查答案
+            if (userAnswer === correctAnswers[questionNum]) {
+                // 答對
+                questionBox.classList.remove('wrong');
+                questionBox.classList.add('correct');
+                feedback.className = 'feedback correct';
+                feedback.innerHTML = explanations[questionNum];
+                retryBtn.classList.remove('show');
+                
+                // 更新狀態
+                if (!questionStatus[questionNum].correct) {
+                    questionStatus[questionNum].correct = true;
+                    questionStatus[questionNum].answered = true;
+                    correctCount++;
+                    updateProgress();
+                }
+                
+                // 更新狀態顯示
+                statusSpan.textContent = '✓ 正確';
+                statusSpan.className = 'question-status status-correct';
+                
+                // 禁用按鈕
+                trueBtn.disabled = true;
+                falseBtn.disabled = true;
+                
+                // 檢查是否全部答對
+                checkCompletion();
+            } else {
+                // 答錯
+                questionBox.classList.remove('correct');
+                questionBox.classList.add('wrong');
+                feedback.className = 'feedback wrong';
+                feedback.innerHTML = wrongExplanations[questionNum];
+                retryBtn.classList.add('show');
+                
+                // 更新狀態顯示
+                statusSpan.textContent = '✕ 再試';
+                statusSpan.className = 'question-status status-wrong';
+                
+                // 朗讀解釋
+                speakFeedback(wrongExplanations[questionNum]);
+            }
+        }
+        
+        // 再答一次
+        function retryQuestion(questionNum) {
+            const questionBox = document.getElementById(`q${questionNum}`);
+            const feedback = document.getElementById(`feedback${questionNum}`);
+            const retryBtn = document.getElementById(`retry${questionNum}`);
+            const trueBtn = document.getElementById(`q${questionNum}-true`);
+            const falseBtn = document.getElementById(`q${questionNum}-false`);
+            const statusSpan = document.getElementById(`status${questionNum}`);
+            
+            // 重置狀態
+            questionBox.classList.remove('wrong', 'correct');
+            feedback.className = 'feedback';
+            feedback.innerHTML = '';
+            retryBtn.classList.remove('show');
+            trueBtn.disabled = false;
+            falseBtn.disabled = false;
+            trueBtn.classList.remove('selected');
+            falseBtn.classList.remove('selected');
+            
+            // 重置狀態顯示
+            statusSpan.textContent = '待完成';
+            statusSpan.className = 'question-status status-pending';
+            
+            // 如果之前答對過，需要減回計數
+            if (questionStatus[questionNum].correct) {
+                questionStatus[questionNum].correct = false;
+                correctCount--;
+                updateProgress();
+            }
+            questionStatus[questionNum].answered = false;
+            
+            // 朗讀題目
+            speakQuestion(questionNum);
+        }
+        
+        // 朗讀反饋
+        function speakFeedback(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'zh-HK';
+                utterance.rate = 0.9;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+        
+        // 更新進度
+        function updateProgress() {
+            const percentage = Math.round((correctCount / 4) * 100);
+            const progressFill = document.getElementById('progress-fill');
+            progressFill.style.width = percentage + '%';
+            progressFill.textContent = percentage + '%';
+        }
+        
+        // 檢查完成狀態
+        function checkCompletion() {
+            if (correctCount === 4 && !certificateShown) {
+                certificateShown = true;
+                setTimeout(showCompletionMessage, 500);
+                setTimeout(showCertificate, 1500);
+            }
+        }
+        
+        // 顯示完成訊息
+        function showCompletionMessage() {
+            const message = document.getElementById('completion-message');
+            message.classList.add('show');
+            message.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            
+            // 朗讀恭喜訊息
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance('恭喜晒！你答對晒所有題目！你係AI素養小達人！');
+                utterance.lang = 'zh-HK';
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+        
+        // 顯示證書
+        function showCertificate() {
+            const overlay = document.getElementById('certificate-overlay');
+            overlay.classList.add('show');
+            
+            // 填寫日期
+            const today = new Date();
+            const dateString = `${today.getFullYear()}年${today.getMonth() + 1}月${today.getDate()}日`;
+            document.getElementById('cert-date').textContent = dateString;
+            
+            // 放煙花效果
+            createConfetti();
+            
+            // 自動聚焦到姓名輸入框
+            setTimeout(() => {
+                document.getElementById('student-name').focus();
+            }, 1000);
+        }
+        
+        // 關閉證書
+        function closeCertificate() {
+            const overlay = document.getElementById('certificate-overlay');
+            overlay.classList.remove('show');
+        }
+        
+        // 煙花效果
+        function createConfetti() {
+            const colors = ['#f59e0b', '#ef4444', '#10b981', '#667eea', '#ec4899', '#ffd700'];
+            
+            for (let i = 0; i < 80; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    confetti.style.width = (Math.random() * 10 + 8) + 'px';
+                    confetti.style.height = (Math.random() * 10 + 8) + 'px';
+                    
+                    if (Math.random() > 0.5) {
+                        confetti.style.borderRadius = '50%';
+                    }
+                    
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 4000);
+                }, i * 30);
+            }
+        }
+        
+        // 列印證書
+        function printCertificate() {
+            const studentName = document.getElementById('student-name').value;
+            if (!studentName.trim()) {
+                alert('請先輸入姓名呀！😊');
+                document.getElementById('student-name').focus();
+                return;
+            }
+            window.print();
+        }
+        
+        // 按Enter鍵提交姓名
+        document.getElementById('student-name').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                printCertificate();
+            }
+        });
+        
+        // 頁面載入時加載聲音
+        window.addEventListener('load', function() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.getVoices();
+            }
+        });
+    </script>
+</body>
+</html>
+
